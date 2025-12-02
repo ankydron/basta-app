@@ -17,9 +17,15 @@ const server = http.createServer(app);
 const io = socketIo(server, { cors: { origin: "*" } });
 
 // Configure Multer for local storage
+const fs = require('fs');
+const uploadsDir = path.join(__dirname, 'public/uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'public/uploads/')
+    cb(null, uploadsDir)
   },
   filename: function (req, file, cb) {
     cb(null, Date.now() + '-' + file.originalname)
@@ -358,19 +364,29 @@ app.get('/api/books', (req, res) => {
 
 // Add book with image upload
 app.post('/api/books', upload.single('image'), (req, res) => {
+  console.log('Book creation request:', req.body);
+  console.log('File uploaded:', req.file);
+  
   const { title, author, subject, class: className, price, condition, sellerId, school, city } = req.body;
+  
+  // Validate required fields
+  if (!title || !author || !sellerId) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+  
   const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
 
   db.run(
     'INSERT INTO books (title, author, subject, class, price, condition, seller_id, school, city, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [title, author, subject, className, price, condition, sellerId, school, city, imageUrl],
+    [title, author, subject || 'other', className || 'N/A', parseInt(price) || 0, condition || 'Good', sellerId, school || 'Unknown', city || 'Unknown', imageUrl],
     function(err) {
       if (err) {
-        console.error(err);
-        return res.status(400).json({ error: 'Failed to add book' });
+        console.error('Database error:', err);
+        return res.status(400).json({ error: 'Failed to add book: ' + err.message });
       }
       
       const bookId = this.lastID;
+      console.log('Book created with ID:', bookId);
       
       // Get seller info and broadcast new book to all users
       db.get('SELECT name, school FROM users WHERE id = ?', [sellerId], (err, seller) => {
@@ -379,12 +395,12 @@ app.post('/api/books', upload.single('image'), (req, res) => {
             _id: bookId,
             title,
             author,
-            subject,
-            class: className,
-            price: parseInt(price),
-            condition,
-            school,
-            city,
+            subject: subject || 'other',
+            class: className || 'N/A',
+            price: parseInt(price) || 0,
+            condition: condition || 'Good',
+            school: school || seller.school,
+            city: city || 'Unknown',
             imageUrl,
             status: 'available',
             sellerId,
