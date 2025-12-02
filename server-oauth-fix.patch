@@ -1,0 +1,47 @@
+// Patch for server.js - Google OAuth fix
+// Replace lines 40-68 with this code:
+
+// Google OAuth Strategy - Only initialize if credentials are provided
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  passport.use(new GoogleStrategy({
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: "/auth/google/callback"
+  }, async (accessToken, refreshToken, profile, done) => {
+    try {
+      // Check if user exists
+      db.get('SELECT * FROM users WHERE email = ?', [profile.emails[0].value], (err, user) => {
+        if (user) {
+          return done(null, user);
+        } else {
+          // Create new user
+          db.run(
+            'INSERT INTO users (name, email, password, school, city, class, student_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [profile.displayName, profile.emails[0].value, 'google-oauth', 'Not specified', 'Not specified', 'Not specified', profile.id],
+            function(err) {
+              if (err) return done(err);
+              db.get('SELECT * FROM users WHERE id = ?', [this.lastID], (err, newUser) => {
+                return done(null, newUser);
+              });
+            }
+          );
+        }
+      });
+    } catch (error) {
+      return done(error);
+    }
+  }));
+  console.log('✅ Google OAuth enabled');
+} else {
+  console.log('⚠️  Google OAuth disabled (credentials not provided)');
+}
+
+passport.serializeUser((user, done) => {
+  done(null, user.id);
+});
+
+passport.deserializeUser((id, done) => {
+  db.get('SELECT * FROM users WHERE id = ?', [id], (err, user) => {
+    done(err, user);
+  });
+});

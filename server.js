@@ -37,35 +37,40 @@ const upload = multer({ storage: storage });
 // SQLite Database
 const db = new sqlite3.Database('./basta.db');
 
-// Google OAuth Strategy
-passport.use(new GoogleStrategy({
-  clientID: process.env.GOOGLE_CLIENT_ID,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL: "/auth/google/callback"
-}, async (accessToken, refreshToken, profile, done) => {
-  try {
-    // Check if user exists
-    db.get('SELECT * FROM users WHERE email = ?', [profile.emails[0].value], (err, user) => {
-      if (user) {
-        return done(null, user);
-      } else {
-        // Create new user
-        db.run(
-          'INSERT INTO users (name, email, password, school, city, class, student_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [profile.displayName, profile.emails[0].value, 'google-oauth', 'Not specified', 'Not specified', 'Not specified', profile.id],
-          function(err) {
-            if (err) return done(err);
-            db.get('SELECT * FROM users WHERE id = ?', [this.lastID], (err, newUser) => {
-              return done(null, newUser);
-            });
-          }
-        );
-      }
-    });
-  } catch (error) {
-    return done(error);
-  }
-}));
+// Google OAuth Strategy - Only initialize if credentials are provided
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  passport.use(new GoogleStrategy({
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: "/auth/google/callback"
+  }, async (accessToken, refreshToken, profile, done) => {
+    try {
+      // Check if user exists
+      db.get('SELECT * FROM users WHERE email = ?', [profile.emails[0].value], (err, user) => {
+        if (user) {
+          return done(null, user);
+        } else {
+          // Create new user
+          db.run(
+            'INSERT INTO users (name, email, password, school, city, class, student_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [profile.displayName, profile.emails[0].value, 'google-oauth', 'Not specified', 'Not specified', 'Not specified', profile.id],
+            function (err) {
+              if (err) return done(err);
+              db.get('SELECT * FROM users WHERE id = ?', [this.lastID], (err, newUser) => {
+                return done(null, newUser);
+              });
+            }
+          );
+        }
+      });
+    } catch (error) {
+      return done(error);
+    }
+  }));
+  console.log('✅ Google OAuth enabled');
+} else {
+  console.log('⚠️  Google OAuth disabled (credentials not provided)');
+}
 
 passport.serializeUser((user, done) => {
   done(null, user.id);
@@ -126,18 +131,18 @@ db.serialize(() => {
   db.get('SELECT COUNT(*) as count FROM users', (err, result) => {
     if (!err && result.count === 0) {
       console.log('Seeding database with sample data...');
-      
+
       // Insert sample users
       const users = [
         ['Demo Student', 'demo@student.com', '$2b$10$hash', 'Delhi Public School', 'Delhi', '12', 'DPS2025'],
         ['Priya Sharma', 'priya@student.com', '$2b$10$hash', 'St. Mary School', 'Mumbai', '12', 'SMS2025'],
         ['Rahul Singh', 'rahul@student.com', '$2b$10$hash', 'Modern School', 'Delhi', '11', 'MS2025']
       ];
-      
+
       users.forEach(user => {
         db.run('INSERT INTO users (name, email, password, school, city, class, student_id) VALUES (?, ?, ?, ?, ?, ?, ?)', user);
       });
-      
+
       // Insert sample books
       setTimeout(() => {
         const books = [
@@ -145,11 +150,11 @@ db.serialize(() => {
           ['Organic Chemistry', 'Morrison Boyd', 'medical', '12', 0, 'Fair', 2, 'St. Mary School', 'Mumbai'],
           ['Business Studies', 'CBSE', 'commerce', '11', 150, 'Excellent', 3, 'Modern School', 'Delhi']
         ];
-        
+
         books.forEach(book => {
           db.run('INSERT INTO books (title, author, subject, class, price, condition, seller_id, school, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', book);
         });
-        
+
         console.log('✅ Sample data seeded successfully');
       }, 100);
     }
@@ -185,11 +190,11 @@ app.post('/api/register', async (req, res) => {
   try {
     const { name, email, password, school, city, class: className, studentId } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10);
-    
+
     db.run(
       'INSERT INTO users (name, email, password, school, city, class, student_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [name, email, hashedPassword, school, city, className, studentId],
-      function(err) {
+      function (err) {
         if (err) return res.status(400).json({ error: 'Registration failed' });
         res.json({ message: 'Registration successful', userId: this.lastID });
       }
@@ -221,13 +226,13 @@ app.get('/auth/google/callback',
 // Login
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
-  
+
   db.get('SELECT * FROM users WHERE email = ?', [email], async (err, user) => {
     if (err || !user) return res.status(400).json({ error: 'Invalid credentials' });
-    
+
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ error: 'Invalid credentials' });
-    
+
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET || 'fallback_secret');
     res.json({ token, user: { id: user.id, name: user.name, school: user.school, city: user.city } });
   });
@@ -236,7 +241,7 @@ app.post('/api/login', (req, res) => {
 // Get user profile
 app.get('/api/users/:id', (req, res) => {
   const userId = req.params.id;
-  
+
   db.get('SELECT id, name, email, school, city, class, student_id, verification_status, created_at FROM users WHERE id = ?', [userId], (err, user) => {
     if (err) {
       console.error('Database error:', err);
@@ -255,7 +260,7 @@ app.put('/api/users/:id', (req, res) => {
   db.run(
     'UPDATE users SET name = ?, email = ?, school = ?, city = ?, class = ?, student_id = ? WHERE id = ?',
     [name, email, school, city, className, studentId, userId],
-    function(err) {
+    function (err) {
       if (err) return res.status(500).json({ error: 'Failed to update profile' });
       res.json({ message: 'Profile updated successfully' });
     }
@@ -270,7 +275,7 @@ app.post('/api/users/:id/avatar', upload.single('profileImage'), (req, res) => {
   db.run(
     'UPDATE users SET profile_image = ? WHERE id = ?',
     [imageUrl, userId],
-    function(err) {
+    function (err) {
       if (err) return res.status(500).json({ error: 'Failed to update profile image' });
       res.json({ message: 'Profile image updated successfully', imageUrl });
     }
@@ -366,28 +371,28 @@ app.get('/api/books', (req, res) => {
 app.post('/api/books', upload.single('image'), (req, res) => {
   console.log('Book creation request:', req.body);
   console.log('File uploaded:', req.file);
-  
+
   const { title, author, subject, class: className, price, condition, sellerId, school, city } = req.body;
-  
+
   // Validate required fields
   if (!title || !author || !sellerId) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
-  
+
   const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
 
   db.run(
     'INSERT INTO books (title, author, subject, class, price, condition, seller_id, school, city, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [title, author, subject || 'other', className || 'N/A', parseInt(price) || 0, condition || 'Good', sellerId, school || 'Unknown', city || 'Unknown', imageUrl],
-    function(err) {
+    function (err) {
       if (err) {
         console.error('Database error:', err);
         return res.status(400).json({ error: 'Failed to add book: ' + err.message });
       }
-      
+
       const bookId = this.lastID;
       console.log('Book created with ID:', bookId);
-      
+
       // Get seller info and broadcast new book to all users
       db.get('SELECT name, school FROM users WHERE id = ?', [sellerId], (err, seller) => {
         if (!err && seller) {
@@ -407,12 +412,12 @@ app.post('/api/books', upload.single('image'), (req, res) => {
             sellerName: seller.name,
             sellerSchool: seller.school
           };
-          
+
           // Broadcast to all connected users
           io.emit('new-book-added', newBook);
         }
       });
-      
+
       res.json({ message: 'Book added successfully', bookId, imageUrl });
     }
   );
@@ -421,8 +426,8 @@ app.post('/api/books', upload.single('image'), (req, res) => {
 // Delete book
 app.delete('/api/books/:id', (req, res) => {
   const bookId = req.params.id;
-  
-  db.run('DELETE FROM books WHERE id = ?', [bookId], function(err) {
+
+  db.run('DELETE FROM books WHERE id = ?', [bookId], function (err) {
     if (err) {
       console.error(err);
       return res.status(500).json({ error: 'Failed to delete book' });
@@ -439,7 +444,7 @@ app.put('/api/books/:id', (req, res) => {
   db.run(
     'UPDATE books SET title = ?, author = ?, price = ?, condition = ?, subject = ?, class = ? WHERE id = ?',
     [title, author, price, condition, subject, className, bookId],
-    function(err) {
+    function (err) {
       if (err) {
         console.error(err);
         return res.status(500).json({ error: 'Failed to update book' });
@@ -454,7 +459,7 @@ app.put('/api/books/:id/status', (req, res) => {
   const bookId = req.params.id;
   const { status } = req.body;
 
-  db.run('UPDATE books SET status = ? WHERE id = ?', [status, bookId], function(err) {
+  db.run('UPDATE books SET status = ? WHERE id = ?', [status, bookId], function (err) {
     if (err) {
       console.error(err);
       return res.status(500).json({ error: 'Failed to update status' });
@@ -466,7 +471,7 @@ app.put('/api/books/:id/status', (req, res) => {
 // Get chat history
 app.get('/api/chats/:bookId', (req, res) => {
   const bookId = req.params.bookId;
-  
+
   db.all('SELECT * FROM chats WHERE book_id = ? ORDER BY created_at ASC', [bookId], (err, rows) => {
     if (err) {
       console.error(err);
@@ -484,11 +489,11 @@ io.on('connection', (socket) => {
 
   socket.on('send-message', (data) => {
     const { bookId, message, senderId, buyerId, sellerId } = data;
-    
+
     db.run(
       'INSERT INTO chats (book_id, buyer_id, seller_id, message, sender_id) VALUES (?, ?, ?, ?, ?)',
       [bookId, buyerId || senderId, sellerId || senderId, message, senderId],
-      function(err) {
+      function (err) {
         if (!err) {
           io.to(`book-${bookId}`).emit('new-message', {
             id: this.lastID,
