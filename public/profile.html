@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Basta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div class="scanlines"></div>
+
+    <div id="profile-page">
+        <!-- Header with notification -->
+        <header class="profile-header">
+            <button id="back-btn" class="btn btn-orange">← Back</button>
+            <h1>My Profile</h1>
+            <div class="notification-icon" id="notification-icon">
+                🔔
+                <span class="notification-badge" id="notification-badge">3</span>
+            </div>
+        </header>
+
+        <!-- Profile Section -->
+        <div class="profile-container">
+            <div class="profile-card">
+                <!-- Profile Image -->
+                <div class="profile-image-section">
+                    <div class="profile-image-container">
+                        <img id="profile-image" src="/uploads/default-avatar.png" alt="Profile" class="profile-image">
+                        <button class="image-edit-btn" id="edit-image-btn">📷</button>
+                    </div>
+                    <input type="file" id="profile-image-input" accept="image/*" style="display: none;">
+                </div>
+
+                <!-- Editable Profile Info -->
+                <div class="profile-info">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="profile-name" class="profile-input" value="Demo Student">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profile-email" class="profile-input" value="demo@student.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>School/College</label>
+                        <input type="text" id="profile-school" class="profile-input" value="Delhi Public School">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="profile-city" class="profile-input" value="Delhi">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Class/Year</label>
+                        <input type="text" id="profile-class" class="profile-input" value="12">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Student ID</label>
+                        <input type="text" id="profile-student-id" class="profile-input" value="DPS2025">
+                    </div>
+
+                    <button id="save-profile-btn" class="btn btn-green" style="width: 100%; margin-top: 1rem;">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+
+            <!-- My Books Section -->
+            <div class="my-books-section">
+                <h2>My Listed Books</h2>
+                <div class="books-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-books">5</span>
+                        <span class="stat-label">Total Books</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="sold-books">2</span>
+                        <span class="stat-label">Sold</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="active-books">3</span>
+                        <span class="stat-label">Active</span>
+                    </div>
+                </div>
+
+                <div id="my-books-grid" class="my-books-grid">
+                    <!-- Books will be loaded here -->
+                </div>
+
+                <button id="add-new-book-btn" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    + Add New Book
+                </button>
+            </div>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div id="notifications-panel" class="notifications-panel hidden">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="close-notifications" class="close-btn">×</button>
+            </div>
+            <div class="notifications-list" id="notifications-list">
+                <div class="notification-item">
+                    <div class="notification-icon">💬</div>
+                    <div class="notification-content">
+                        <div class="notification-title">New message from Arjun</div>
+                        <div class="notification-time">2 hours ago</div>
+                    </div>
+                </div>
+                <div class="notification-item">
+                    <div class="notification-icon">📚</div>
+                    <div class="notification-content">
+                        <div class="notification-title">Someone interested in your Math book</div>
+                        <div class="notification-time">5 hours ago</div>
+                    </div>
+                </div>
+                <div class="notification-item">
+                    <div class="notification-icon">✅</div>
+                    <div class="notification-content">
+                        <div class="notification-title">Book sold successfully!</div>
+                        <div class="notification-time">1 day ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="profile.js"></script>
+</body>
+</html>

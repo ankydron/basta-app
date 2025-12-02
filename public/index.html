@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basta - Student Book Exchange</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- Background Animation -->
+    <div class="animated-bg"></div>
+
+    <!-- CRT Scanline Overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Auth View (Hidden by default, toggled by app.js) -->
+    <div id="auth-view" class="split-layout">
+        <div class="brand-side">
+            <div class="brand-title">BASTA</div>
+            <div class="brand-tagline">Don't Scrap It, Pass It</div>
+            <!-- Floating Icons -->
+            <div class="float-icon" style="top: 20%; left: 20%;">📚</div>
+            <div class="float-icon" style="top: 70%; left: 80%;">🎓</div>
+            <div class="float-icon" style="top: 40%; left: 60%;">🎒</div>
+        </div>
+        <div class="auth-side">
+            <div class="auth-card">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: #fff;">STUDENT LOGIN</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <input type="email" id="login-email" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="login-password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-auth">Enter Marketplace</button>
+                </form>
+                
+                <div style="text-align: center; margin: 1rem 0; color: #d1b3ff; font-size: 8px;">OR</div>
+                
+                <a href="/auth/google" class="btn btn-google" style="display: block; text-decoration: none; text-align: center; margin-bottom: 1rem;">
+                    🔍 Continue with Google
+                </a>
+                <div class="switch-card">
+                    <span>New Student?</span>
+                    <button id="show-register">Register</button>
+                </div>
+                <div class="switch-card" style="margin-top: 1rem;">
+                    <button id="skip-login" class="btn btn-green" style="width: 100%; font-size: 8px;">Skip Login - Browse as Guest</button>
+                </div>
+            </div>
+
+            <div class="auth-card hidden" id="register-card">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: #fff;">JOIN BASTA</h2>
+                <form id="register-form">
+                    <div class="form-group">
+                        <input type="text" id="reg-name" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="reg-email" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="reg-password" placeholder="Password" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="reg-college" placeholder="College/Campus" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="reg-city" placeholder="City" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="reg-class" placeholder="Class/Year" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="reg-student-id" placeholder="Student ID" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-auth">Join Community</button>
+                </form>
+                
+                <div style="text-align: center; margin: 1rem 0; color: #d1b3ff; font-size: 8px;">OR</div>
+                
+                <a href="/auth/google" class="btn btn-google" style="display: block; text-decoration: none; text-align: center; margin-bottom: 1rem;">
+                    🔍 Continue with Google
+                </a>
+                <div class="switch-card">
+                    <span>Already have an account?</span>
+                    <button id="show-login">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App View (Hidden by default) -->
+    <div id="app-view" class="hidden">
+        <header class="header-bar">
+            <div class="brand-area">
+                <div class="welcome-text">Welcome, <span id="user-name-display">Guest</span>!</div>
+                <div class="sub-text">> <span id="user-campus-display">Viewing as guest</span></div>
+            </div>
+
+            <div class="top-search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" class="top-search-input" placeholder="Search books...">
+            </div>
+
+            <div class="nav-buttons">
+                <button id="sell-btn" class="btn btn-green">+ Sell</button>
+                <button id="profile-btn" class="btn btn-orange" onclick="window.location.href='/profile'">Profile</button>
+                <button id="logout-btn" class="btn btn-orange">Logout</button>
+            </div>
+        </header>
+
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+            <h1 class="hero-title">BASTA</h1>
+            <div class="sliding-banner">
+                <div class="banner-content">
+                    <span>📚 Find Books • 💰 Save Money • 🎓 Help Students • 🔄 Recycle Knowledge • 🏫 Campus Connect • 📖 NCERT Available • 💬 Chat Direct •</span>
+                </div>
+            </div>
+            <div class="live-indicator" id="live-indicator">
+                <span class="live-dot"></span>
+                <span>LIVE</span>
+            </div>
+        </div>
+
+            <div class="filter-container" id="category-filters">
+                <button class="filter-btn active" data-category="all">All Books</button>
+                <button class="filter-btn ncert-btn" data-category="ncert">📚 NCERT (6-12)</button>
+                <button class="filter-btn" data-category="engineering">Engineering</button>
+                <button class="filter-btn" data-category="medical">Medical</button>
+                <button class="filter-btn" data-category="arts">Arts</button>
+                <button class="filter-btn" data-category="commerce">Commerce</button>
+                <button class="filter-btn" data-category="other">Other</button>
+            </div>
+
+            <main class="main-content">
+                <div id="book-grid" class="book-grid">
+                    <!-- Books will be injected here -->
+                    <div class="empty-state">
+                        [ ! ] Loading student books...<br>
+                        <span style="color: #2e8b57;">>> Connecting students <<< /span>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="sticky-footer">
+                <p>BASTA © 2025 | STUDENT BOOK EXCHANGE PLATFORM</p>
+                <p style="margin-top: 10px;">
+                    <a href="#" style="color: #fff; text-decoration: none; margin: 0 10px;">HOME</a>
+                    <a href="#" style="color: #fff; text-decoration: none; margin: 0 10px;">ABOUT</a>
+                    <a href="#" style="color: #fff; text-decoration: none; margin: 0 10px;">CONTACT</a>
+                </p>
+            </footer>
+        </div>
+
+        <!-- Modals -->
+        <!-- Add Book Modal -->
+        <div id="add-book-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>List Your Book</h3>
+                    <button class="close-btn" id="close-add-book">X</button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-book-form">
+                        <div class="form-group">
+                            <input type="text" id="book-title" placeholder="Book Title" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="book-author" placeholder="Author" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="book-class" placeholder="Class/Year (e.g. 1st Year)" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="number" id="book-price" placeholder="Price (₹)" required>
+                        </div>
+                        <div class="form-group">
+                            <select id="book-category"
+                                style="width: 100%; padding: 1rem; border: 2px solid #5c1898; background: #000; color: white; font-family: 'Press Start 2P'; font-size: 10px;">
+                                <option value="engineering">Engineering</option>
+                                <option value="medical">Medical</option>
+                                <option value="arts">Arts</option>
+                                <option value="commerce">Commerce</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="book-condition" placeholder="Condition (e.g. Good, New)" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="file" id="book-image" accept="image/*" required style="font-size: 10px;">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">List Book</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details Modal -->
+        <div id="product-modal" class="modal-overlay hidden">
+            <div class="modal-content product-modal">
+                <div class="modal-header">
+                    <h3>Book Details</h3>
+                    <button class="close-btn" id="close-product">X</button>
+                </div>
+                <div class="modal-body">
+                    <div class="product-details-grid">
+                        <div class="product-image-container">
+                            <img id="modal-book-image" src="" alt="Book Image" class="product-full-image">
+                        </div>
+                        <div class="product-info">
+                            <h2 id="modal-book-title" class="book-title" style="font-size: 18px;"></h2>
+                            <div class="book-price" id="modal-book-price"></div>
+                            <div class="book-meta">
+                                <span id="modal-book-category"></span> • <span id="modal-book-condition"></span>
+                            </div>
+
+                            <div class="seller-info-box">
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                    <div class="seller-avatar">👤</div>
+                                    <div>
+                                        <div id="modal-seller-name" style="color: #fff;">Seller Name</div>
+                                        <div id="modal-seller-campus" style="font-size: 8px; color: #d1b3ff;">Campus
+                                        </div>
+                                    </div>
+                                </div>
+                                <button id="chat-seller-btn" class="btn btn-primary" style="width: 100%;">Message
+                                    Seller</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Widget -->
+        <div id="chat-widget" class="chat-widget hidden">
+            <div class="chat-header">
+                <span id="chat-with-user">Chat</span>
+                <button id="close-chat"
+                    style="background: none; border: none; color: white; cursor: pointer;">X</button>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <!-- Messages go here -->
+            </div>
+            <form id="chat-form" class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message..." required>
+                <button type="submit">></button>
+            </form>
+        </div>
+
+        <!-- Scripts -->
+        <script src="/socket.io/socket.io.js"></script>
+        <script src="app.js"></script>
+</body>
+
+</html>
